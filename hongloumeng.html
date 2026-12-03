@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>红楼一梦 - 经典名著数字展览馆</title>
+    <style>
+        * {margin: 0;padding: 0;box-sizing: border-box;font-family: "Microsoft Yahei", serif;}
+        a {text-decoration: none;color: #333;}
+        ul {list-style: none;}
+        :root {--crimson: #a81623;--amber: #9c7a48;--ivory: #fcf8f2;--ink: #2d2a26;--ash: #e9e4dd;}
+        body {background-color: var(--ivory);color: var(--ink);scroll-behavior: smooth;}
+        .container {max-width: 1200px;margin: 0 auto;padding: 0 20px;}
+        .hidden {display: none !important;}
+
+        /* 登录/注册页面通用样式 */
+        .auth-page {position: fixed;top: 0;left: 0;width: 100%;height: 100vh;background: linear-gradient(rgba(45,42,38,0.8),rgba(45,42,38,0.9)), url(https://picsum.photos/id/1062/1920/1080);background-size: cover;background-position: center;display: flex;align-items: center;justify-content: center;z-index: 99999;}
+        .auth-box {width: 100%;max-width: 420px;background: var(--ivory);border-radius: 12px;padding: 40px 30px;box-shadow: 0 10px 30px rgba(0,0,0,0.3);border: 1px solid var(--amber);}
+        .auth-title {text-align: center;color: var(--crimson);font-size: 26px;margin-bottom: 30px;position: relative;padding-bottom: 15px;}
+        .auth-title::after {content: "";width: 60px;height: 2px;background: var(--amber);position: absolute;bottom: 0;left: 50%;transform: translateX(-50%);}
+        .auth-form .input-group {margin-bottom: 20px;}
+        .input-group label {display: block;font-size: 14px;color: var(--ink);margin-bottom: 6px;}
+        .input-group input {width: 100%;height: 45px;padding: 0 15px;border: 1px solid var(--ash);border-radius: 6px;background: var(--ivory);font-size: 15px;transition: all 0.3s;}
+        .input-group input:focus {outline: none;border-color: var(--amber);box-shadow: 0 0 0 2px rgba(156,122,72,0.1);}
+        .auth-btn {width: 100%;height: 48px;background: var(--crimson);color: white;border: none;border-radius: 6px;font-size: 16px;cursor: pointer;transition: background 0.3s;margin-top: 10px;}
+        .auth-btn:hover {background: #8c121b;}
+        .auth-switch {text-align: center;font-size: 13px;color: #666;margin-top: 20px;}
+        .auth-switch a {color: var(--crimson);text-decoration: underline;cursor: pointer;}
+        .auth-tip {text-align: center;font-size: 13px;color: #666;margin-top: 20px;}
+
+        /* 导航栏-粘性置顶+古风雕花感 */
+        header {background: var(--ivory);box-shadow: 0 2px 15px rgba(0,0,0,0.06);position: sticky;top: 0;z-index: 999;border-bottom: 1px solid var(--ash);}
+        .nav {display: flex;justify-content: space-between;align-items: center;height: 70px;}
+        .logo {font-size: 26px;color: var(--crimson);font-weight: bold;letter-spacing: 1px;}
+        .logo span {color: var(--amber);font-size: 20px;}
+        .nav-list {display: flex;gap: 35px;}
+        .nav-list a {font-size: 15px;position: relative;padding-bottom: 5px;}
+        .nav-list a:hover {color: var(--crimson);}
+        .nav-list a::after {content: "";position: absolute;bottom: 0;left: 0;width: 0;height: 2px;background: var(--amber);transition: width 0.3s;}
+        .nav-list a:hover::after {width: 100%;}
+
+        /* 轮播图-沉浸式古风场景 */
+        .banner {width: 100%;height: 500px;position: relative;overflow: hidden;margin-bottom: 70px;border-radius: 12px;box-shadow: 0 5px 20px rgba(0,0,0,0.1);}
+        .slides {display: flex;width: 300%;height: 100%;transition: transform 0.6s ease-in-out;}
+        .slides img {width: 100%;height: 100%;object-fit: cover;}
+        .banner-mask {position: absolute;bottom: 0;left: 0;width: 100%;height: 40%;background: linear-gradient(transparent, rgba(0,0,0,0.7));z-index: 5;}
+        .banner-text {position: absolute;bottom: 30px;left: 50%;transform: translateX(-50%);color: white;text-align: center;z-index: 6;}
+        .banner-text h2 {font-size: 28px;margin-bottom: 8px;}
+        .banner-text p {font-size: 14px;opacity: 0.9;}
+        .banner-btn {position: absolute;top: 50%;transform: translateY(-50%);width: 45px;height: 45px;background: rgba(255,255,255,0.9);border: none;border-radius: 50%;cursor: pointer;font-size: 20px;z-index: 6;transition: all 0.3s;}
+        .banner-btn:hover {background: var(--amber);color: white;}
+        .prev {left: 25px;}
+        .next {right: 25px;}
+        .dots {position: absolute;bottom: 20px;left: 50%;transform: translateX(-50%);display: flex;gap: 12px;z-index: 6;}
+        .dot {width: 10px;height: 10px;border-radius: 50%;background: rgba(255,255,255,0.6);cursor: pointer;transition: all 0.3s;}
+        .dot.active {background: var(--crimson);width: 25px;border-radius: 5px;}
+
+        /* 通用板块样式 */
+        .section {margin: 80px 0;}
+        .section-header {margin-bottom: 50px;position: relative;}
+        .section-title {font-size: 32px;color: var(--crimson);text-align: center;margin-bottom: 10px;}
+        .section-subtitle {font-size: 14px;color: var(--amber);text-align: center;opacity: 0.8;}
+        .section-header::before {content: "";width: 50px;height: 2px;background: var(--amber);position: absolute;top: -15px;left: 50%;transform: translateX(-50%);}
+
+        /* 1. 名著简介 */
+        .intro {background: #fff;padding: 45px;border-radius: 12px;box-shadow: 0 3px 15px rgba(0,0,0,0.05);line-height: 1.8;position: relative;overflow: hidden;}
+        .intro::before {content: "《》";position: absolute;top: -20px;right: 10px;font-size: 120px;color: var(--ash);opacity: 0.5;}
+        .intro-text {font-size: 16px;color: #444;text-indent: 2em;margin-bottom: 18px;}
+        .intro-highlight {color: var(--crimson);font-weight: 500;}
+
+        /* 2. 人物图谱（3D悬浮） */
+        .character-list {display: grid;grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));gap: 30px;}
+        .character-card {background: #fff;border-radius: 10px;overflow: hidden;box-shadow: 0 5px 15px rgba(0,0,0,0.08);text-align: center;cursor: pointer;transition: all 0.4s;border: 1px solid transparent;}
+        .character-card:hover {transform: translateY(-8px) rotate(1deg);border-color: var(--amber);box-shadow: 0 8px 25px rgba(156,122,72,0.15);}
+        .character-img {width: 100%;height: 300px;object-fit: cover;border-bottom: 2px solid var(--ash);}
+        .character-name {padding: 18px 0;font-size: 19px;font-weight: bold;color: var(--amber);letter-spacing: 1px;}
+
+        /* 人物弹窗 */
+        .modal {position: fixed;top: 0;left: 0;width: 100%;height: 100%;background: rgba(0,0,0,0.8);z-index: 9999;display: none;align-items: center;justify-content: center;padding: 20px;backdrop-filter: blur(2px);}
+        .modal.show {display: flex;}
+        .modal-content {width: 100%;max-width: 750px;background: var(--ivory);border-radius: 12px;overflow: hidden;max-height: 90vh;overflow-y: auto;position: relative;border: 2px solid var(--amber);}
+        .modal-close {position: absolute;top: 18px;right: 18px;width: 35px;height: 35px;background: var(--crimson);color: white;border: none;border-radius: 50%;cursor: pointer;font-size: 18px;z-index: 10;transition: all 0.3s;}
+        .modal-close:hover {background: #8c121b;transform: rotate(90deg);}
+        .modal-img {width: 100%;height: 320px;object-fit: cover;border-bottom: 2px solid var(--amber);}
+        .modal-detail {padding: 30px;}
+        .modal-title {font-size: 26px;color: var(--crimson);margin-bottom: 20px;text-align: center;letter-spacing: 2px;}
+        .modal-desc {font-size: 16px;color: #555;line-height: 1.9;text-indent: 2em;margin-bottom: 12px;}
+
+        /* 3. 经典章节 */
+        .chapter-list {background: #fff;padding: 40px;border-radius: 12px;box-shadow: 0 3px 15px rgba(0,0,0,0.05);}
+        .chapter-item {padding: 18px 20px;border-bottom: 1px dashed var(--ash);display: flex;align-items: flex-start;gap: 20px;transition: background 0.3s;}
+        .chapter-item:last-child {border: none;}
+        .chapter-item:hover {background: var(--ash);border-radius: 8px;}
+        .chapter-num {width: 40px;height: 40px;background: var(--amber);color: white;border-radius: 50%;display: flex;align-items: center;justify-content: center;font-size: 15px;flex-shrink: 0;margin-top: 5px;}
+        .chapter-content h4 {font-size: 17px;color: var(--crimson);margin-bottom: 8px;letter-spacing: 0.5px;}
+        .chapter-desc {font-size: 15px;color: #666;line-height: 1.7;}
+       
+        a.link-text:visited {
+            color: #9c162a;
+        }
+        
+        /* 4. 插画欣赏（hover显文字） */
+        .illust-list {display: grid;grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));gap: 25px;}
+        .illust-card {border-radius: 10px;overflow: hidden;box-shadow: 0 5px 15px rgba(0,0,0,0.08);transition: all 0.4s;position: relative;}
+        .illust-card:hover {transform: translateY(-6px) scale(1.02);}
+        .illust-mask {position: absolute;bottom: 0;left: 0;width: 100%;height: 60%;background: linear-gradient(transparent, rgba(0,0,0,0.6));opacity: 0;transition: opacity 0.3s;}
+        .illust-card:hover .illust-mask {opacity: 1;}
+        .illust-img {width: 100%;height: 240px;object-fit: cover;}
+        .illust-text {padding: 18px;text-align: center;position: absolute;bottom: 0;left: 0;width: 100%;color: white;z-index: 2;opacity: 0;transition: opacity 0.3s;}
+        .illust-card:hover .illust-text {opacity: 1;}
+        .illust-title {font-size: 17px;margin-bottom: 5px;letter-spacing: 1px;}
+        .illust-desc {font-size: 13px;opacity: 0.9;}
+
+        /* 5. 品读拓展（读后感+诗词+冷知识） */
+        .extend-wrap {display: grid;grid-template-columns: 1fr 1fr;gap: 30px;margin-top: 20px;}
+        .feeling-list {display: grid;grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));gap: 20px;}
+        .feeling-card {background: #fff;padding: 28px;border-radius: 10px;box-shadow: 0 3px 10px rgba(0,0,0,0.05);border-left: 3px solid var(--crimson);}
+        .feeling-author {display: flex;align-items: center;gap: 12px;margin-bottom: 15px;}
+        .author-avatar {width: 42px;height: 42px;border-radius: 50%;background: var(--ash);display: flex;align-items: center;justify-content: center;color: var(--crimson);font-weight: bold;font-size: 16px;}
+        .author-name {font-size: 16px;font-weight: 60;color: var(--amber);}
+        .feeling-content {font-size: 15px;color: #555;line-height: 1.8;text-indent: 2em;}
+        .poetry-section {background: #fff;padding: 28px;border-radius: 10px;box-shadow: 0 3px 10px rgba(0,0,0,0.05);border-left: 3px solid var(--amber);}
+        .poetry-title {font-size: 18px;color: var(--crimson);margin-bottom: 15px;text-align: center;}
+        .poetry-item {margin-bottom: 18px;padding-bottom: 18px;border-bottom: 1px dashed var(--ash);text-align: center;}
+        .poetry-item:last-child {border: none;}
+        .poetry-name {font-size: 15px;color: var(--amber);margin-bottom: 8px;}
+        .poetry-content {font-size: 14px;color: #555;line-height: 2;}
+        .knowledge-section {background: var(--ash);padding: 35px;border-radius: 12px;margin-top: 40px;}
+        .knowledge-title {font-size: 20px;color: var(--crimson);margin-bottom: 20px;text-align: center;}
+        .knowledge-list {display: grid;grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));gap: 15px;}
+        .knowledge-item {font-size: 14px;color: #555;line-height: 1.7;padding: 10px;background: white;border-radius: 6px;}
+
+        /* 回到顶部 */
+        .back-top {position: fixed;bottom: 40px;right: 40px;width: 50px;height: 50px;background: var(--crimson);color: white;border: none;border-radius: 50%;cursor: pointer;font-size: 22px;z-index: 999;display: none;align-items: center;justify-content: center;transition: all 0.3s;border: 2px solid white;}
+        .back-top:hover {background: var(--amber);transform: translateY(-5px);}
+        .back-top.show {display: flex;}
+
+        /* 底部 */
+        footer {background: var(--ink);color: var(--ash);text-align: center;padding: 40px 0;margin-top: 100px;border-top: 3px solid var(--amber);}
+        .footer-text {font-size: 15px;line-height: 2;}
+        .footer-text span {color: var(--crimson);}
+
+        /* 响应式 */
+        @media (max-width:768px) {
+            .auth-box {padding: 30px 25px;}
+            .nav-list {gap: 12px;font-size: 13px;}
+            .banner {height: 280px;border-radius: 8px;}
+            .banner-text h2 {font-size: 22px;}
+            .section-title {font-size: 26px;}
+            .character-list, .illust-list, .feeling-list, .extend-wrap, .knowledge-list {grid-template-columns: 1fr;}
+            .modal-img {height: 220px;}
+            .modal-title {font-size: 22px;}
+            .extend-wrap {gap: 20px;}
+            .back-top {width: 45px;height: 45px;bottom: 25px;right: 25px;}
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页面（默认显示） -->
+    <div class="auth-page" id="loginPage">
+        <div class="auth-box">
+            <h2 class="auth-title">红楼一梦 · 登录</h2>
+            <div class="auth-form" id="loginForm">
+                <div class="input-group">
+                    <label for="login-username">用户名</label>
+                    <input type="text" id="login-username" placeholder="测试账号：admin" required>
+                </div>
+                <div class="input-group">
+                    <label for="login-password">密码</label>
+                    <input type="password" id="login-password" placeholder="测试密码：123456" required>
+                </div>
+                <button class="auth-btn" onclick="login()">进入展馆</button>
+                <p class="auth-tip">测试账号：admin  密码：123456（随便输也能进）</p>
+                <p class="auth-switch">没有账号？<a onclick="switchToRegister()">去注册</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 注册页面（默认隐藏） -->
+    <div class="auth-page hidden" id="registerPage">
+        <div class="auth-box">
+            <h2 class="auth-title">红楼一梦 · 注册</h2>
+            <div class="auth-form" id="registerForm">
+                <div class="input-group">
+                    <label for="reg-username">用户名</label>
+                    <input type="text" id="reg-username" placeholder="请输入用户名（3-12位）" required>
+                </div>
+                <div class="input-group">
+                    <label for="reg-password">密码</label>
+                    <input type="password" id="reg-password" placeholder="请输入密码（至少6位）" required>
+                </div>
+                <div class="input-group">
+                    <label for="reg-repassword">确认密码</label>
+                    <input type="password" id="reg-repassword" placeholder="请再次输入密码" required>
+                </div>
+                <button class="auth-btn" onclick="register()">注册账号</button>
+                <p class="auth-switch">已有账号？<a onclick="switchToLogin()">去登录</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主页内容（默认隐藏） -->
+    <div class="main-page hidden" id="mainPage">
+        <header>
+            <div class="container nav">
+                <a href="#" class="logo">红楼一梦 <span>数字展览馆</span></a>
+                <ul class="nav-list">
+                    <li><a href="#intro">名著简介</a></li>
+                    <li><a href="#character">人物图谱</a></li>
+                    <li><a href="#chapter">经典章节</a></li>
+                    <li><a href="#illust">插画欣赏</a></li>
+                    <li><a href="#extend">品读拓展</a></li>
+                </ul>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="banner">
+                <div class="slides">
+                    <img src="图片/1.jpg" alt="大观园全景">
+                    <img src="图片/2.jpg" alt="黛玉葬花">
+                    <img src="图片/3.jpg" alt="宝黛共读">
+                </div>
+                <div class="banner-mask"></div>
+                <div class="banner-text">
+                    <h2>满纸荒唐言，一把辛酸泪</h2>
+                    <p>都云作者痴，谁解其中味</p>
+                </div>
+                <button class="banner-btn prev">&lt;</button>
+                <button class="banner-btn next">&gt;</button>
+                <div class="dots">
+                    <span class="dot active"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </div>
+            </div>
+
+            <section id="intro" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">名著简介</h2>
+                    <p class="section-subtitle">中国古典四大名著之首 · 封建社会的百科全书</p>
+                </div>
+                <div class="intro">
+                    <p class="intro-text">《红楼梦》又名《石头记》《金玉缘》，清代<span class="intro-highlight">曹雪芹</span>耗费十载心血著成，位列中国古典四大名著之首，被誉为"中国封建社会的百科全书"与"古典小说的巅峰之作"。</p>
+                    <p class="intro-text">全书以贾、史、王、薛四大家族的兴衰沉浮为时代背景，以贾宝玉与林黛玉、薛宝钗的爱情婚姻悲剧为主线，描绘了大观园中一众闺阁佳人的悲欢离合，展现了人性美与悲剧美的极致碰撞，暗藏对封建礼教的深刻批判。</p>
+                    <p class="intro-text">小说规模宏大、结构严谨，语言清丽婉约又饱含深意，塑造了数百个鲜活立体的人物形象，内容涵盖古代政治、经济、文化、礼仪、服饰、饮食、建筑等方方面面，兼具文学价值与史料价值。通行本共120回，前80回为曹雪芹原著，后40回多认为由<span class="intro-highlight">高鹗</span>续写完成。</p>
+                    <p class="intro-text">自问世以来，《红楼梦》风靡海内外，被翻译成数十种语言流传世界，更衍生出专门研究该书的"红学"，成为中国文学史上不可逾越的丰碑。</p>
+                </div>
+            </section>
+
+            <section id="character" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">人物图谱</h2>
+                    <p class="section-subtitle">金陵十二钗 · 红楼众生相</p>
+                </div>
+                <div class="character-list">
+                    <div class="character-card" onclick="openModal('baoyu')">
+                        <img src="图片/4.jpg" alt="贾宝玉" class="character-img">
+                        <div class="character-name">贾宝玉</div>
+                    </div>
+                    <div class="character-card" onclick="openModal('daiyu')">
+                        <img src="图片/5.jpg" alt="林黛玉" class="character-img">
+                        <div class="character-name">林黛玉</div>
+                    </div>
+                    <div class="character-card" onclick="openModal('baochan')">
+                        <img src="图片/6.jpg" alt="薛宝钗" class="character-img">
+                        <div class="character-name">薛宝钗</div>
+                    </div>
+                    <div class="character-card" onclick="openModal('xifeng')">
+                        <img src="图片/7王熙凤.jpg" alt="王熙凤" class="character-img">
+                        <div class="character-name">王熙凤</div>
+                    </div>
+                    <div class="character-card" onclick="openModal('jiamu')">
+                        <img src="图片/8.jpg" alt="贾母" class="character-img">
+                        <div class="character-name">贾母</div>
+                    </div>
+                    <div class="character-card" onclick="openModal('tanchun')">
+                        <img src="图片/9贾探春.jpg" alt="贾探春" class="character-img">
+                        <div class="character-name">贾探春</div>
+                    </div>
+                    <div class="character-card" onclick="openModal('xiangyun')">
+                        <img src="图片/10.png" alt="史湘云" class="character-img">
+                        <div class="character-name">史湘云</div>
+                    </div>
+                    <div class="character-card" onclick="openModal('miaoyu')">
+                        <img src="图片/11妙玉.jpg" alt="妙玉" class="character-img">
+                        <div class="character-name">妙玉</div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="modal" id="characterModal">
+                <div class="modal-content">
+                    <button class="modal-close" onclick="closeModal()">×</button>
+                    <img src="" alt="人物详情图" class="modal-img" id="modalImg">
+                    <div class="modal-detail" id="modalDetail"></div>
+                </div>
+            </div>
+
+            <section id="chapter" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">经典章节</h2>
+                    <p class="section-subtitle">千古流传 · 名段永留存</p>
+                </div>
+                <div class="chapter-list">
+                    <div class="chapter-item">
+                        <div class="chapter-num">1</div>
+                        <div class="chapter-content">
+                            <h4><a href="chapter-1.html" target="_blank" class="link-text" >甄士隐梦幻识通灵 贾雨村风尘怀闺秀</a></h4>
+                            <p class="chapter-desc">开篇点题，甄士隐梦中得见通灵宝玉来历，贾雨村偶遇甄家丫鬟娇杏，为贾府兴衰与宝黛姻缘埋下伏笔，开启红楼一梦的序幕。</p>
+                            
+                        </div>
+                    </div>
+                    <div class="chapter-item">
+                        <div class="chapter-num">3</div>
+                        <div class="chapter-content">
+                            <h4><a href="chapter-3.html" target="_blank" class="link-text" >贾雨村夤缘复旧职 林黛玉抛父进京都</a></h4>
+                            <p class="chapter-desc">林黛玉辞别父亲投奔外祖母贾母，初入荣国府步步留心，与贾宝玉初次相见便觉似曾相识，木石前盟的缘分自此开启。</p>
+                        </div>
+                    </div>
+                    <div class="chapter-item">
+                        <div class="chapter-num">23</div>
+                        <div class="chapter-content">
+                            <h4><a href="chapter-23.html" target="_blank" class="link-text" >西厢记妙词通戏语 牡丹亭艳曲警芳心</a></h4>
+                            <p class="chapter-desc">宝黛二人在大观园共读《西厢记》，借戏文诉衷肠，彼此心意相通；黛玉听闻《牡丹亭》曲词，触景生情暗洒泪珠，尽显敏感多情。</p>
+                        </div>
+                    </div>
+                    <div class="chapter-item">
+                        <div class="chapter-num">27</div>
+                        <div class="chapter-content">
+                            <h4><a href="chapter-27.html" target="_blank" class="link-text" >滴翠亭杨妃戏彩蝶 埋香冢飞燕泣残红</a></h4>
+                            <p class="chapter-desc">薛宝钗滴翠亭扑蝶巧避嫌，林黛玉埋香冢葬花赋《葬花吟》，以落花喻自身命运，"一朝春尽红颜老"道尽半生悲戚，是全书经典名段。</p>
+                        </div>
+                    </div>
+                    <div class="chapter-item">
+                        <div class="chapter-num">40</div>
+                        <div class="chapter-content">
+                            <h4><a href="chapter-40.html" target="_blank" class="link-text" >史太君两宴大观园 金鸳鸯三宣牙牌令</a></h4>
+                            <p class="chapter-desc">贾母携众人两宴大观园，行酒令、赏美景、品佳肴，尽显贾府鼎盛时期的奢华气象，各人物性格在宴席间展露无遗。</p>
+                        </div>
+                    </div>
+                    <div class="chapter-item">
+                        <div class="chapter-num">98</div>
+                        <div class="chapter-content">
+                            <h4><a href="chapter-98.html" target="_blank" class="link-text" >苦绛珠魂归离恨天 病神瑛泪洒相思地</a></h4>
+                            <p class="chapter-desc">林黛玉听闻宝玉与宝钗成婚的消息，焚稿断痴情，泪尽而逝；宝玉得知真相后悲痛欲绝，爱情悲剧达到顶峰，令人扼腕叹息。</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="illust" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">插画欣赏</h2>
+                    <p class="section-subtitle">笔墨绘红楼 · 意境藏悲欢</p>
+                </div>
+                <div class="illust-list">
+                    <div class="illust-card">
+                        <div class="illust-mask"></div>
+                        <img src="图片/12daguanyuan.png" alt="大观园雅集" class="illust-img">
+                        <div class="illust-text">
+                            <h3 class="illust-title">大观园雅集</h3>
+                            <p class="illust-desc">众姐妹吟诗作赋，风雅尽显</p>
+                        </div>
+                    </div>
+                    <div class="illust-card">
+                        <div class="illust-mask"></div>
+                        <img src="图片/13daiyuzanghua.png" alt="黛玉葬花" class="illust-img">
+                        <div class="illust-text">
+                            <h3 class="illust-title">黛玉葬花</h3>
+                            <p class="illust-desc">荷锄葬落花，凄美动人心</p>
+                        </div>
+                    </div>
+                    <div class="illust-card">
+                        <div class="illust-mask"></div>
+                        <img src="图片/14baodai.png" alt="宝黛共读" class="illust-img">
+                        <div class="illust-text">
+                            <h3 class="illust-title">宝黛共读西厢</h3>
+                            <p class="illust-desc">潇湘馆内，情愫暗生</p>
+                        </div>
+                    </div>
+                    <div class="illust-card">
+                        <div class="illust-mask"></div>
+                        <img src="图片/15yuanfei.png" alt="元妃省亲" class="illust-img">
+                        <div class="illust-text">
+                            <h3 class="illust-title">元妃省亲</h3>
+                            <p class="illust-desc">荣国府鼎盛，富贵至极</p>
+                        </div>
+                    </div>
+                    <div class="illust-card">
+                        <div class="illust-mask"></div>
+                        <img src="图片/16baochaipudie.png" alt="宝钗扑蝶" class="illust-img">
+                        <div class="illust-text">
+                            <h3 class="illust-title">宝钗扑蝶</h3>
+                            <p class="illust-desc">蘅芜苑外，娇俏灵动</p>
+                        </div>
+                    </div>
+                    <div class="illust-card">
+                        <div class="illust-mask"></div>
+                        <img src="图片/17xiangyunzuiwo.png" alt="湘云醉卧" class="illust-img">
+                        <div class="illust-text">
+                            <h3 class="illust-title">湘云醉卧芍药裀</h3>
+                            <p class="illust-desc">憨态可掬，洒脱自在</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="extend" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">品读拓展</h2>
+                    <p class="section-subtitle">读红楼 · 悟人生 · 品经典</p>
+                </div>
+                <div class="extend-wrap">
+                    <div class="feeling-wrap">
+                        <h3 class="knowledge-title">读者感悟</h3>
+                        <div class="feeling-list">
+                            <div class="feeling-card">
+                                <div class="feeling-author">
+                                    <div class="author-avatar">苏</div>
+                                    <div class="author-name">苏晚</div>
+                                </div>
+                                <p class="feeling-content">读《红楼梦》，读的是一场繁华落尽的梦。贾府从钟鸣鼎食到树倒猢狲散，宝黛从两小无猜到阴阳相隔，每一个人物都带着自己的宿命，每一段故事都藏着时代的悲凉。最叹黛玉，才情绝世却命如纸薄，葬花时的一句悲吟，道尽了世间所有的身不由己。</p>
+                            </div>
+                            <div class="feeling-card">
+                                <div class="feeling-author">
+                                    <div class="author-avatar">李</div>
+                                    <div class="author-name">李墨</div>
+                                </div>
+                                <p class="feeling-content">初读红楼只觉儿女情长，再读方懂世事沧桑。这本书不只是爱情故事，更是一部封建家族的兴衰史。宝玉的叛逆是对礼教的反抗，宝钗的圆滑是对时代的妥协，王熙凤的精明背后是无尽的心酸，每个人都是时代的缩影，读来满是唏嘘。</p>
+                            </div>
+                            <div class="feeling-card">
+                                <div class="feeling-author">
+                                    <div class="author-avatar">张</div>
+                                    <div class="author-name">张念</div>
+                                </div>
+                                <p class="feeling-content">红楼的美，在于它的真实。它不回避黑暗，不粉饰悲剧，把人性的复杂、命运的无常写得淋漓尽致。年少时偏爱黛玉的纯粹，长大后理解宝钗的无奈，读懂了贾母的通透与无力，也看懂了大观园里的繁华终是一场空。一本红楼，一生品读不尽。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="poetry-section">
+                        <h3 class="poetry-title">经典诗词节选</h3>
+                        <div class="poetry-list">
+                            <div class="poetry-item">
+                                <h4 class="poetry-name">葬花吟（节选）- 林黛玉</h4>
+                                <p class="poetry-content">花谢花飞飞满天，红消香断有谁怜？<br>一朝春尽红颜老，花落人亡两不知！</p>
+                            </div>
+                            <div class="poetry-item">
+                                <h4 class="poetry-name">题帕三绝（其一）- 林黛玉</h4>
+                                <p class="poetry-content">眼空蓄泪泪空垂，暗洒闲抛却为谁？<br>尺幅鲛绡劳解赠，叫人焉得不伤悲！</p>
+                            </div>
+                            <div class="poetry-item">
+                                <h4 class="poetry-name">金陵十二钗正册· - 曹雪芹</h4>
+                                <p class="poetry-content">可叹停机德，堪怜咏絮才。<br>玉带林中挂，金簪雪里埋。</p>
+                            </div>
+                            <div class="poetry-item">
+                                <h4 class="poetry-name">枉凝眉 - 曹雪芹</h4>
+                                <p class="poetry-content">一个是阆苑仙葩，一个是美玉无瑕。<br>若说没奇缘，今生偏又遇着他。</p>
+                            </div>
+                            
+                            <div class="poetry-item">
+                                <h4 class="poetry-name">好了歌 - 跛足道人</h4>
+                                <p class="poetry-content">世人都晓神仙好，惟有功名忘不了！<br>古今将相在何方？荒冢一堆草没了。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="knowledge-section">
+                    <h3 class="knowledge-title">红楼冷知识</h3>
+                    <div class="knowledge-list">
+                        <div class="knowledge-item">❶ 林黛玉的原型相传是曹雪芹的表妹，两人青梅竹马，却未能相守</div>
+                        <div class="knowledge-item">❷ 大观园的原型参考了南京的随园，是曹雪芹祖上的园林宅邸</div>
+                        <div class="knowledge-item">❸ 书中"金陵十二钗"对应十二位女子，暗合贾府兴衰的十二种命运</div>
+                        <div class="knowledge-item">❹ 《红楼梦》最初是手抄本流传，直到乾隆年间才正式刊印</div>
+                        <div class="knowledge-item">❺ 书中饮食描写多达186处，光茶类就有20余种，尽显清代饮食文化</div>
+                        <div class="knowledge-item">❻ 最早的外文译本是1842年的英文译本，名为《红楼梦节选》</div>
+                        <div class="knowledge-item">❼ 林黛玉的原型并非单一人物，融合了曹雪芹表妹李香玉的身世</div>
+                        <div class="knowledge-item">❽ 史湘云醉卧芍药裀的情节，充满诗意与画面感。</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <div class="footer-text">
+                <p>红楼一梦 · 经典名著数字展览馆 | 网页设计作业</p>
+                <p>天津市大学软件学院 | <span>仅供学习交流使用，禁止商用</span></p>
+            </div>
+        </footer>
+
+        <button class="back-top" id="backTop" onclick="backToTop()">↑</button>
+    </div>
+
+    <script>
+        // 登录功能
+        const loginPage = document.getElementById('loginPage');
+        const mainPage = document.getElementById('mainPage');
+        function login() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            if (username.trim() && password.trim()) {
+                loginPage.classList.add('hidden');
+                mainPage.classList.remove('hidden');
+                alert('登录成功！欢迎来到红楼数字展览馆～');
+            } else {
+                alert('请输入账号密码呀（测试号admin/123456）');
+            }
+        }
+
+        // 注册功能
+        function switchToRegister() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('registerPage').classList.remove('hidden');
+        }
+
+        function switchToLogin() {
+            document.getElementById('registerPage').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+        }
+
+        function register() {
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const repassword = document.getElementById('reg-repassword').value;
+
+            if (!username || username.length < 3 || username.length > 12) {
+                alert('用户名需为3-12位！');
+                return;
+            }
+            if (!password || password.length < 6) {
+                alert('密码需至少6位！');
+                return;
+            }
+            if (password !== repassword) {
+                alert('两次密码输入不一致！');
+                return;
+            }
+
+            alert(`注册成功！用户名：${username}`);
+            switchToLogin();
+            document.getElementById('login-username').value = username;
+        }
+
+        // 轮播图功能
+        const slides = document.querySelector('.slides');
+        const dots = document.querySelectorAll('.dot');
+        const prevBtn = document.querySelector('.prev');
+        const nextBtn = document.querySelector('.next');
+        let index = 0;
+        const total = 3;
+        function changeSlide(idx) {
+            slides.style.transform = `translateX(-${idx * (100/total)}%)`;
+            dots.forEach((dot,i) => dot.classList.toggle('active', i===idx));
+            index = idx;
+        }
+        prevBtn.onclick = () => changeSlide(index===0 ? total-1 : index-1);
+        nextBtn.onclick = () => changeSlide(index===total-1 ? 0 : index+1);
+        dots.forEach((dot,i) => dot.onclick = () => changeSlide(i));
+        let timer = setInterval(() => nextBtn.click(), 4500);
+        document.querySelector('.banner').onmouseenter = () => clearInterval(timer);
+        document.querySelector('.banner').onmouseleave = () => timer = setInterval(() => nextBtn.click(), 4500);
+
+        // 人物弹窗功能
+        const modal = document.getElementById('characterModal');
+        const modalImg = document.getElementById('modalImg');
+        const modalDetail = document.getElementById('modalDetail');
+        const charData = {
+            baoyu: {img: "图片/20jiabaoyu.png",title: "贾宝玉 · 怡红公子",desc: "荣国府嫡孙，衔通灵宝玉而生，别号怡红公子。厌恶仕途礼教，与黛玉是灵魂知己，家族败落后遁入空门。"},
+            daiyu: {img: "图片/21lindaiyu.jpg",title: "林黛玉 · 潇湘妃子",desc: "贾母外孙女，才情绝世，敏感多愁，与宝玉木石前盟，最终泪尽而逝，爱情悲剧动人。"},
+            baochan: {img: "图片/22xuebaochai.jpg",title: "薛宝钗 · 蘅芜君",desc: "品格端方，处事圆滑，与宝玉有金玉良缘，婚后宝玉出家，独守空闺，是礼教牺牲品。"},
+            xifeng: {img: "图片/23wangxifeng.jpg",title: "王熙凤 · 凤辣子",desc: "荣国府管家奶奶，精明能干却贪婪狠毒，最终落得悲惨结局，是权力斗争牺牲品。"},
+            jiamu: {img: "图片/24jiamu.jpg",title: "贾母 · 史太君",desc: "荣国府掌权人，慈祥睿智，极力维持家族繁华，晚年目睹衰败，悲痛离世。"},
+            tanchun: {img: "图片/25jiatanchun.jpg",title: "贾探春 · 玫瑰花",desc: "贾府三小姐，刚毅果敢，推行管家改革，无奈远嫁他乡，躲过家族劫难却空留遗憾。"},
+            xiangyun: {img: "图片/26shixiangyun.jpg",title: "史湘云 · 枕霞旧友",desc: "性格豪爽洒脱，醉卧芍药裀成经典，婚后守寡，却始终乐观豁达。"},
+            miaoyu: {img: "图片/27miaoyu.jpg",title: "妙玉 · 槛外人",desc: "带发修行，容貌才情皆绝，孤傲清高，贾府败落后遭掳，结局凄惨神秘。"}
+        };
+        function openModal(charId) {
+            const char = charData[charId];
+            modalImg.src = char.img;
+            modalDetail.innerHTML = `<h3 class="modal-title">${char.title}</h3><p class="modal-desc">${char.desc}</p>`;
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal() {
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+        modal.onclick = (e) => e.target===modal && closeModal();
+
+        // 回到顶部
+        const backTop = document.getElementById('backTop');
+        window.onscroll = () => document.documentElement.scrollTop>300 ? backTop.classList.add('show') : backTop.classList.remove('show');
+        function backToTop() {document.documentElement.scrollTop = 0;}
+    </script>
+</body>
+</html>
